@@ -1,0 +1,29 @@
+{
+  "name": "ampero-preset-studio",
+  "version": "0.3.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24.2.0"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.browser.json",
+    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.browser.json --noEmit",
+    "test": "node --test tests/*.test.ts",
+    "start": "npm run build && node src/server.ts",
+    "codex:login": "node src/codex.ts login",
+    "codex:status": "node src/codex.ts status",
+    "claude:login": "node src/claude.ts login",
+    "claude:status": "node src/claude.ts status"
+  },
+  "dependencies": {
+    "@openai/codex": "0.179.0"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.5",
+    "typescript": "5.9.3"
+  },
+  "optionalDependencies": {
+    "@anthropic-ai/claude-code": "2.1.353"
+  }
+}

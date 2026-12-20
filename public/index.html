@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="dark">
+    <meta name="description" content="Editor de presets de guitarra (.prst) para Hotone Ampero Mini.">
+    <title>Ampero Preset Studio</title>
+    <link rel="stylesheet" href="/styles.css">
+    <script type="module" src="/app.js"></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="shell topbar-inner">
+        <div class="brand">
+          <svg class="brand-mark" viewBox="0 0 64 44" width="56" height="39" role="img" aria-label="Pedalera Hotone Ampero Mini" focusable="false">
+            <rect x="2" y="5" width="60" height="37" rx="6" fill="#121411" stroke="#646a61"/>
+            <rect x="2.5" y="2.5" width="59" height="36" rx="5.5" fill="#30342f" stroke="#a1a79d"/>
+            <rect x="8" y="7" width="32" height="15" rx="2.5" fill="#10140e" stroke="#1b1e19"/>
+            <rect x="10.5" y="9.5" width="27" height="10" rx="1" fill="#27371b"/>
+            <path d="M13 16h4l2-3 3 4 3-5 3 4h7" fill="none" stroke="#d3f875" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="50" cy="13" r="5.2" fill="#171a16" stroke="#a1a79d"/>
+            <path d="M50 10v2.5" stroke="#d3d8d0" stroke-linecap="round"/>
+            <path d="M9 25.5h46" stroke="#535a50"/>
+            <g fill="#c7ccc3" stroke="#171a16" stroke-width="1.2">
+              <circle cx="16" cy="31.5" r="4"/>
+              <circle cx="48" cy="31.5" r="4"/>
+            </g>
+            <path d="M13.5 31h5m27 0h5" stroke="#f1f3ef" stroke-linecap="round"/>
+            <text x="32" y="33" fill="#e1e5de" text-anchor="middle" font-family="system-ui, sans-serif" font-weight="750" font-size="4.3">AMPERO</text>
+          </svg>
+          <strong>Ampero Preset Studio</strong>
+        </div>
+        <div class="connection">
+          <div class="provider-picker">
+            <label for="provider">Proveedor</label>
+            <select id="provider" aria-describedby="login-help">
+              <option value="codex" selected>Codex</option>
+              <option value="claude">Claude</option>
+            </select>
+          </div>
+          <div id="connection-status" class="status-pill" data-state="waiting" role="status">Comprobando Codex…</div>
+          <button id="login" type="button" class="button-quiet login" aria-describedby="connection-status login-help" disabled>Iniciar sesión</button>
+          <button id="cancel-login" type="button" class="button-quiet login-cancel" aria-describedby="connection-status" hidden disabled>Cancelar inicio</button>
+          <button id="refresh" type="button" class="button-quiet" disabled>
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><path d="M20 5v5h-5M4 19v-5h5m-4.1-4a7.4 7.4 0 0 1 12.5-3.2L20 10M4 14l2.6 3.2A7.4 7.4 0 0 0 19.1 14" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Actualizar estado
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="shell">
+      <section class="intro" aria-labelledby="page-title">
+        <h1 id="page-title">Presets para Ampero Mini</h1>
+        <p>Editor de presets de guitarra con exportación en formato <code>.prst</code>.</p>
+      </section>
+
+      <noscript><p class="notice">Este editor requiere JavaScript.</p></noscript>
+      <p id="login-help" class="auth-help">Inicia sesión con tu cuenta de ChatGPT o Claude. No se requieren claves API.</p>
+      <div class="notices" role="status">
+        <p id="status-note" class="notice" hidden></p>
+        <p id="login-note" class="notice" hidden><span id="login-instruction">Si el navegador no se abre, ejecuta</span> <code id="login-command">npm run codex:login</code> en la terminal y luego pulsa <strong>Actualizar estado</strong>.</p>
+      </div>
+
+      <div class="workspace">
+        <section class="panel chat" aria-labelledby="chat-title">
+          <header class="panel-header">
+            <h2 id="chat-title">Editor de tono</h2>
+            <button id="new-tone" type="button" class="button-quiet new-tone" aria-controls="conversation" disabled>Nuevo tono</button>
+          </header>
+          <div id="conversation" class="conversation" role="log" aria-labelledby="chat-title" tabindex="0">
+            <p id="conversation-intro" class="conversation-hint">Describe el sonido que buscas o elige un ejemplo. Después puedes pedir ajustes al preset.</p>
+          </div>
+          <div class="chat-controls">
+            <div class="examples" role="group" aria-label="Ejemplos de sonido">
+              <button type="button" data-prompt="Limpio cálido para arpegios, con poca reverb y sin delay." disabled>Limpio cálido</button>
+              <button type="button" data-prompt="Crunch británico para riffs clásicos, con medios marcados." disabled>Crunch británico</button>
+              <button type="button" data-prompt="Sonido para solos con sustain, agudos suaves y delay de 380 ms." disabled>Solo con delay</button>
+              <button type="button" data-prompt="Fuzz al estilo de Jack White, con medios marcados y poca reverb." disabled>Fuzz tipo Jack White</button>
+            </div>
+            <form id="chat-form">
+              <div class="gear-field">
+                <label for="guitar">Guitarra y pastillas <span>(opcional)</span></label>
+                <input id="guitar" name="guitar" type="text" maxlength="240" autocomplete="off" placeholder="Ej.: Telecaster, single-coil del puente" aria-describedby="guitar-note">
+                <p id="guitar-note">Borra el contenido para quitar la guitarra del contexto.</p>
+              </div>
+              <label class="prompt-label" for="prompt">Sonido o ajuste</label>
+              <div class="composer">
+                <textarea id="prompt" name="message" rows="2" maxlength="4000" placeholder="Ej.: limpio brillante con delay corto" required disabled></textarea>
+                <button id="send" class="button-accent send" type="submit" disabled>
+                  Enviar <svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><path d="M5 12h13m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
+              </div>
+            </form>
+            <div class="composer-footer">
+              <span class="shortcut">Ctrl / ⌘ + Intro para enviar</span>
+              <button id="demo" class="button-quiet" type="button" disabled>Generar preset de prueba</button>
+            </div>
+            <p id="activity" class="activity" role="status"></p>
+          </div>
+        </section>
+
+        <aside class="panel tone" aria-labelledby="tone-title">
+          <header class="panel-header">
+            <h2 id="tone-title">Cadena de señal</h2>
+            <span id="recipe-source" class="panel-chip" hidden></span>
+          </header>
+          <div class="tone-body">
+            <p id="recipe-name" class="recipe-name">Sin preset</p>
+            <dl class="signal-chain">
+              <div>
+                <dt><span class="block-number" aria-hidden="true">01</span> FX2 · Drive y dinámica</dt>
+                <dd id="fx2">—</dd>
+              </div>
+              <div>
+                <dt><span class="block-number" aria-hidden="true">02</span> Amplificador</dt>
+                <dd id="amp">—</dd>
+              </div>
+              <div>
+                <dt><span class="block-number" aria-hidden="true">03</span> Pantalla</dt>
+                <dd id="cab">—</dd>
+              </div>
+              <div>
+                <dt><span class="block-number" aria-hidden="true">04</span> FX3 · Modulación</dt>
+                <dd id="fx3">—</dd>
+              </div>
+              <div>
+                <dt><span class="block-number" aria-hidden="true">05</span> Delay</dt>
+                <dd id="delay">—</dd>
+              </div>
+              <div>
+                <dt><span class="block-number" aria-hidden="true">06</span> Reverb</dt>
+                <dd id="reverb">—</dd>
+              </div>
+            </dl>
+          </div>
+          <div class="export">
+            <button id="download" class="button-accent download" type="button" aria-describedby="export-note" disabled>
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><path d="M12 4v11m-4-4 4 4 4-4M5 16v4h14v-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              Descargar preset
+            </button>
+            <p id="export-note">No hay un archivo para descargar.</p>
+          </div>
+        </aside>
+      </div>
+      <footer class="scope">
+        <strong>Compatibilidad: Ampero Mini V2.2 y Ampero Editor V1.6.0</strong>
+        <p>Haz una copia de seguridad e importa el archivo en una ranura de usuario de prueba. No restaures un banco completo.</p>
+      </footer>
+    </main>
+  </body>
+</html>

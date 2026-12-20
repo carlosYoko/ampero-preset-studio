@@ -1,0 +1,8 @@
+/node_modules/
+/public/app.js
+/.codex/
+/.claude/
+.env
+.env.*
+*.log
+*.prst
